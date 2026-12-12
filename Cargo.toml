@@ -1,0 +1,32 @@
+[package]
+name = "raster-batch"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.105"
+aws-credential-types = "=1.3.2"
+aws-sigv4 = "=1.7.0"
+axum = { version = "=0.8.9", features = ["json"] }
+futures-util = "=0.3.34"
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "json", "macros", "migrate"] }
+tokio = { version = "=1.54.2", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+tower-http = { version = "=0.7.1", features = ["fs", "set-header", "trace"] }
+tracing = "=0.1.44"
+tracing-subscriber = "=0.3.23"
+uuid = { version = "=1.29.3", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tower = { version = "=0.5.3", features = ["util"] }
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0

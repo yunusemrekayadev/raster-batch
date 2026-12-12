@@ -1,0 +1,73 @@
+x-runtime: &runtime
+  POSTGRES_HOST: db
+  POSTGRES_DB: raster
+  POSTGRES_USER: raster
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  RASTER_BUCKET: raster-batch-private
+  RASTER_INTERNAL_S3: http://objects:9000
+  RASTER_PUBLIC_S3: ${RASTER_PUBLIC_S3:-http://127.0.0.1:4210}
+  RASTER_ORIGIN: ${RASTER_ORIGIN:-http://127.0.0.1:4209}
+  RASTER_SECURE_COOKIES: ${RASTER_SECURE_COOKIES:-false}
+  RASTER_WORKERS: ${RASTER_WORKERS:-2}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: raster
+      POSTGRES_USER: raster
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - raster_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -q -U raster -d raster"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  objects:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${RASTER_ORIGIN:-http://127.0.0.1:4209}
+    volumes:
+      - raster_objects:/data
+    ports: ["127.0.0.1:4210:9000"]
+  prepare:
+    image: curlimages/curl:8.18.0
+    environment: *runtime
+    entrypoint: [sh, /setup-bucket.sh]
+    volumes:
+      - ./ops/setup-bucket.sh:/setup-bucket.sh:ro
+    depends_on:
+      objects: {condition: service_started}
+  app:
+    image: raster-batch:local
+    build: .
+    environment: *runtime
+    ports: ["127.0.0.1:4209:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+      prepare: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://localhost:8080/api/health"]
+      interval: 4s
+      timeout: 4s
+      retries: 20
+  verify:
+    profiles: [verify]
+    image: raster-batch-verification:local
+    build:
+      context: .
+      target: verify
+    environment: *runtime
+    depends_on:
+      db: {condition: service_healthy}
+      prepare: {condition: service_completed_successfully}
+
+volumes:
+  raster_data:
+  raster_objects:

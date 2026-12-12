@@ -1,0 +1,10 @@
+/.env
+/.env.*
+!/.env.example
+/compose.override.yml
+node_modules/
+/web/dist/
+/target/
+/test-results/
+/playwright-report/
+/TestResults/

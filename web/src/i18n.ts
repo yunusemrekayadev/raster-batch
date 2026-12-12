@@ -1,0 +1,76 @@
+export type Locale = 'en' | 'tr';
+
+const copy = {
+  skip: ['Skip to content', 'İçeriğe geç'],
+  workspace: ['Workspace', 'Çalışma alanı'],
+  history: ['Job history', 'İş geçmişi'],
+  title: ['Batch image conversion', 'Toplu görsel dönüştürme'],
+  subtitle: ['Resize and convert image batches for websites, product pages and design handoffs.', 'Web siteleri, ürün sayfaları ve tasarım teslimleri için görselleri toplu olarak boyutlandırın ve dönüştürün.'],
+  uploads: ['Source images', 'Kaynak görseller'],
+  uploadHelp: ['Add up to 8 JPG, PNG or WebP files per batch.', 'Her gruba en fazla 8 JPG, PNG veya WebP dosyası ekleyin.'],
+  drop: ['Drop your images here', 'Görsellerinizi buraya bırakın'],
+  sizeLimit: ['JPG, PNG, WebP · 8 MiB per file', 'JPG, PNG, WebP · Dosya başına 8 MiB'],
+  choose: ['Choose images', 'Görsel seç'],
+  remove: ['Remove', 'Kaldır'],
+  selected: ['Selected images', 'Seçilen görseller'],
+  output: ['Output settings', 'Çıktı ayarları'],
+  format: ['Output formats', 'Çıktı biçimleri'],
+  webpHelp: ['Lossless web image', 'Kayıpsız web görseli'],
+  jpegHelp: ['Compressed photo', 'Sıkıştırılmış fotoğraf'],
+  pngHelp: ['Lossless with alpha', 'Saydamlık destekli kayıpsız biçim'],
+  edge: ['Longest edge', 'En uzun kenar'],
+  edgeHelp: ['Keeps aspect ratio and never enlarges originals.', 'En-boy oranını korur ve özgün görselleri büyütmez.'],
+  start: ['Convert batch', 'Grubu dönüştür'],
+  sending: ['Uploading images…', 'Görseller yükleniyor…'],
+  sample: ['Sample image', 'Örnek görsel'],
+  sampleName: ['Alpine lake', 'Alp gölü'],
+  sampleAlt: ['Turquoise mountain lake beside a small cabin', 'Küçük bir kulübenin yanındaki turkuaz dağ gölü'],
+  useSample: ['Use sample image', 'Örnek görseli kullan'],
+  loading: ['Loading jobs…', 'İşler yükleniyor…'],
+  empty: ['No conversion jobs yet.', 'Henüz dönüştürme işi yok.'],
+  historyHelp: ['Track conversions and download your finished images.', 'Dönüştürmeleri takip edin ve hazır görsellerinizi indirin.'],
+  source: ['Source', 'Kaynak'],
+  state: ['Status', 'Durum'],
+  outputs: ['Outputs', 'Çıktılar'],
+  awaiting: ['Awaiting upload', 'Yükleme bekleniyor'],
+  uploading: ['Uploading', 'Yükleniyor'],
+  queued: ['Queued', 'Kuyrukta'],
+  processing: ['Converting', 'Dönüştürülüyor'],
+  ready: ['Ready', 'Hazır'],
+  failed: ['Failed', 'Başarısız'],
+  attempts: ['Attempts', 'Deneme sayısı'],
+  verify: ['Checksums', 'Sağlama toplamları'],
+  download: ['Download', 'İndir'],
+  discard: ['Discard', 'Kaldır'],
+  complete: ['Confirm upload', 'Yüklemeyi doğrula'],
+  retry: ['Retry', 'Tekrar dene'],
+  refresh: ['Refresh jobs', 'İşleri yenile'],
+  batchQueued: ['Conversion batch submitted.', 'Dönüştürme grubu gönderildi.'],
+  upload_problem: ['Some uploads could not be queued. Confirm completed uploads in job history or discard them and try again.', 'Bazı yüklemeler kuyruğa alınamadı. Tamamlanan yüklemeleri iş geçmişinden doğrulayın veya kaldırıp yeniden deneyin.'],
+  invalid_files: ['Choose up to 8 supported, nonempty images under 8 MiB each.', 'Her biri boş olmayan, 8 MiB’ı aşmayan en fazla 8 desteklenen görsel seçin.'],
+  invalid_batch: ['Check the image list and output settings.', 'Görsel listesini ve çıktı ayarlarını kontrol edin.'],
+  invalid_image: ['The source could not be opened as JPG, PNG or WebP.', 'Kaynak, JPG, PNG veya WebP olarak açılamadı.'],
+  image_too_large: ['The source exceeds the image dimensions limit.', 'Kaynak, görsel boyutu sınırını aşıyor.'],
+  temporary: ['Conversion was interrupted by a temporary service issue.', 'Dönüştürme geçici bir hizmet sorunu nedeniyle kesildi.'],
+  interrupted: ['The worker could not finish this job after several attempts.', 'İşçi birkaç denemeye rağmen işi tamamlayamadı.'],
+  unavailable: ['The workspace is temporarily unavailable. Try again shortly.', 'Çalışma alanı geçici olarak kullanılamıyor. Biraz sonra yeniden deneyin.'],
+  upload_missing: ['The uploaded image is not available yet.', 'Yüklenen görsel henüz mevcut değil.'],
+  wrong_size: ['The uploaded file size does not match the source.', 'Yüklenen dosyanın boyutu kaynakla eşleşmiyor.'],
+  forbidden: ['This action is not allowed.', 'Bu işleme izin verilmiyor.'],
+  daily_limit: ['This browser workspace reached its 24-hour limit.', 'Bu tarayıcı çalışma alanı 24 saatlik sınırına ulaştı.'],
+  missing: ['This job is no longer available.', 'Bu iş artık mevcut değil.'],
+  already_failed: ['This upload cannot be queued again.', 'Bu yükleme tekrar kuyruğa alınamıyor.'],
+  workspace_missing: ['Refresh the workspace before starting an upload.', 'Yüklemeye başlamadan önce çalışma alanını yenileyin.'],
+  footer: ['Images and jobs are private to this browser workspace.', 'Görseller ve işler bu tarayıcı çalışma alanına özeldir.'],
+  jobsShown: ['Recent jobs', 'Son işler'],
+} as const;
+
+export type Key = keyof typeof copy;
+
+export function t(locale: Locale, key: Key): string {
+  return copy[key][locale === 'tr' ? 1 : 0];
+}
+
+export function errorText(locale: Locale, value: string): string {
+  return Object.hasOwn(copy, value) ? t(locale, value as Key) : t(locale, 'unavailable');
+}
